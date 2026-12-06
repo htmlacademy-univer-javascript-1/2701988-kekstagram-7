@@ -1,3 +1,5 @@
+import { openBigPicture } from './big-picture.js';
+
 const picturesContainer = document.querySelector('.pictures');
 const thumbnailTemplate = document.querySelector('#picture').content
   .querySelector('.picture');
@@ -15,6 +17,11 @@ const createThumbnail = (picture) => {
 
   const pictureComments = pictureElement.querySelector('.picture__comments');
   pictureComments.textContent = comments.length;
+
+  pictureElement.addEventListener('click', (evt) => {
+    evt.preventDefault();
+    openBigPicture(picture);
+  });
 
   return pictureElement;
 };
