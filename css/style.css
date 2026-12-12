@@ -1158,6 +1158,20 @@ main {
 /* Экраны с сообщениями для пользователя
    ========================================================================== */
 
+.data-error {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+
+  margin: 0;
+  padding: 15px;
+  text-align: center;
+  font-weight: 700;
+  background-color: #922836;
+}
+
 .img-upload__message {
   position: absolute;
   z-index: 2;
@@ -1195,7 +1209,8 @@ main {
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 1;
+  z-index: 3;
+  overflow: auto;
 
   background-color: rgba(0, 0, 0, 0.8);
 }
