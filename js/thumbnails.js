@@ -18,22 +18,21 @@ const createThumbnail = (picture) => {
   const pictureComments = pictureElement.querySelector('.picture__comments');
   pictureComments.textContent = comments.length;
 
-  pictureElement.addEventListener('click', (evt) => {
+  const onPictureClick = (evt) => {
     evt.preventDefault();
     openBigPicture(picture);
-  });
+  };
+  pictureElement.addEventListener('click', onPictureClick);
 
   return pictureElement;
 };
 
-const renderThumbnails = function (pictures) {
+const renderThumbnails = (pictures) => {
   const fragment = document.createDocumentFragment();
   pictures.forEach((picture) => {
-    const pictureElement = createThumbnail(picture);
-    fragment.append(pictureElement);
+    fragment.append(createThumbnail(picture));
   });
   picturesContainer.append(fragment);
 };
-
 
 export { renderThumbnails };

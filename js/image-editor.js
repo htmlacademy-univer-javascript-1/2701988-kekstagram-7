@@ -1,6 +1,7 @@
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const SCALE_STEP = 25;
+const PERCENT_BASE = 100;
 
 const Effects = {
   none: { min: 0, max: 100, step: 1 },
@@ -17,6 +18,7 @@ const smallerButton = uploadForm.querySelector('.scale__control--smaller');
 const biggerButton = uploadForm.querySelector('.scale__control--bigger');
 const scaleInput = uploadForm.querySelector('.scale__control--value');
 const effectsList = uploadForm.querySelector('.effects__list');
+const originalEffect = effectsList.querySelector('#effect-none');
 const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
 const effectLevelInput = effectLevel.querySelector('.effect-level__value');
 const sliderElement = effectLevel.querySelector('.effect-level__slider');
@@ -26,54 +28,61 @@ let currentEffect = Effects.none;
 const setScale = (value) => {
   const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
   scaleInput.value = `${scale}%`;
-  previewImage.style.transform = `scale(${scale / 100})`;
+  previewImage.style.transform = `scale(${scale / PERCENT_BASE})`;
 };
 
 const getSliderOptions = ({ min, max, step }) => ({
   range: { min, max },
   start: max,
   step,
-});
-
-const slider = noUiSlider.create(sliderElement, {
-  ...getSliderOptions(currentEffect),
   connect: 'lower',
 });
 
-const changeEffect = (effect) => {
-  currentEffect = Effects[effect];
-  effectLevel.classList.toggle('hidden', !currentEffect.filter);
-  slider.updateOptions(getSliderOptions(currentEffect));
+const onEffectsListChange = (evt) => {
+  currentEffect = Effects[evt.target.value];
+  if (currentEffect.filter) {
+    effectLevel.classList.remove('hidden');
+  } else {
+    effectLevel.classList.add('hidden');
+  }
+  sliderElement.noUiSlider.updateOptions(getSliderOptions(currentEffect));
 };
 
-smallerButton.addEventListener('click', () => {
+const onSmallerButtonClick = () => {
   setScale(parseInt(scaleInput.value, 10) - SCALE_STEP);
-});
+};
 
-biggerButton.addEventListener('click', () => {
+const onBiggerButtonClick = () => {
   setScale(parseInt(scaleInput.value, 10) + SCALE_STEP);
-});
+};
 
-effectsList.addEventListener('change', (evt) => {
-  changeEffect(evt.target.value);
-});
-
-slider.on('update', ([value]) => {
+const onSliderUpdate = ([value]) => {
   const { filter, unit } = currentEffect;
-  if (!filter) {
-    effectLevelInput.value = '';
-    previewImage.style.removeProperty('filter');
-    return;
-  }
-
   const intensity = Number(value);
-  effectLevelInput.value = intensity;
-  previewImage.style.filter = `${filter}(${intensity}${unit})`;
-});
+  effectLevelInput.value = filter ? intensity : '';
+  previewImage.style.filter = filter ? `${filter}(${intensity}${unit})` : '';
+};
 
-uploadForm.addEventListener('reset', () => {
+const initImageEditor = () => {
+  const slider = noUiSlider.create(sliderElement, getSliderOptions(currentEffect));
+  slider.on('update', onSliderUpdate);
+  smallerButton.addEventListener('click', onSmallerButtonClick);
+  biggerButton.addEventListener('click', onBiggerButtonClick);
+  effectsList.addEventListener('change', onEffectsListChange);
+};
+
+const resetImageEditor = () => {
+  smallerButton.removeEventListener('click', onSmallerButtonClick);
+  biggerButton.removeEventListener('click', onBiggerButtonClick);
+  effectsList.removeEventListener('change', onEffectsListChange);
+  sliderElement.noUiSlider.destroy();
+
   setScale(MAX_SCALE);
-  changeEffect('none');
-});
+  currentEffect = Effects.none;
+  originalEffect.checked = true;
+  effectLevel.classList.add('hidden');
+  effectLevelInput.value = '';
+  previewImage.style.filter = '';
+};
 
-setScale(MAX_SCALE);
+export { initImageEditor, resetImageEditor };

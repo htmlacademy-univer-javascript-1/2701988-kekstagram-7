@@ -1,10 +1,6 @@
-/* eslint-disable no-unused-vars */
+const checkStringLength = (string, maxLength) => string.length <= maxLength;
 
-function checkStringLength(string, maxLength) {
-  return string.length <= maxLength;
-}
-
-function isPalindrome(string) {
+const isPalindrome = (string) => {
   const normalizedString = string.replaceAll(' ', '').toLowerCase();
   let reversedString = '';
 
@@ -13,9 +9,9 @@ function isPalindrome(string) {
   }
 
   return normalizedString === reversedString;
-}
+};
 
-function extractNumber(value) {
+const extractNumber = (value) => {
   const string = value.toString();
   let result = '';
 
@@ -27,4 +23,6 @@ function extractNumber(value) {
   }
 
   return result === '' ? NaN : parseInt(result, 10);
-}
+};
+
+export { checkStringLength, isPalindrome, extractNumber };

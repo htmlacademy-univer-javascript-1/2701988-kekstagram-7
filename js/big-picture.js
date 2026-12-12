@@ -38,13 +38,25 @@ const renderComments = () => {
 
   renderedCommentsCount += comments.length;
   shownCommentsCount.textContent = renderedCommentsCount;
-  commentsLoader.classList.toggle('hidden', renderedCommentsCount === pictureComments.length);
+  if (renderedCommentsCount === pictureComments.length) {
+    commentsLoader.classList.add('hidden');
+  } else {
+    commentsLoader.classList.remove('hidden');
+  }
 };
 
-function closeBigPicture() {
+const onCommentsLoaderClick = () => renderComments();
+
+const closeBigPicture = () => {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
+  closeButton.removeEventListener('click', onCloseButtonClick);
+  commentsLoader.removeEventListener('click', onCommentsLoaderClick);
   document.removeEventListener('keydown', onDocumentKeydown);
+};
+
+function onCloseButtonClick() {
+  closeBigPicture();
 }
 
 function onDocumentKeydown(evt) {
@@ -64,15 +76,14 @@ const openBigPicture = (picture) => {
 
   pictureComments = comments;
   renderedCommentsCount = 0;
-  commentsList.replaceChildren();
+  commentsList.textContent = '';
   renderComments();
 
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
+  closeButton.addEventListener('click', onCloseButtonClick);
+  commentsLoader.addEventListener('click', onCommentsLoaderClick);
   document.addEventListener('keydown', onDocumentKeydown);
 };
-
-closeButton.addEventListener('click', closeBigPicture);
-commentsLoader.addEventListener('click', renderComments);
 
 export { openBigPicture };
