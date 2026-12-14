@@ -133,7 +133,7 @@ main {
 }
 
 .img-filters--inactive {
-  opacity: 0;
+  visibility: hidden;
 }
 
 .img-filters__button {
@@ -192,7 +192,7 @@ main {
 
   -ms-grid-columns: (1fr)[7];
       grid-template-columns: repeat(7, 1fr);
-}
+    }
 
 .picture {
   position: relative;
