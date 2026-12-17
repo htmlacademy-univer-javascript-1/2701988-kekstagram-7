@@ -33,6 +33,7 @@ const setSending = (isSending) => {
 
 const closeUploadForm = () => {
   uploadOverlay.classList.add('hidden');
+  uploadInput.removeAttribute('inert');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
   uploadForm.removeEventListener('reset', onUploadFormReset);
@@ -40,7 +41,7 @@ const closeUploadForm = () => {
 
   currentRequest = null;
   setSending(false);
-  resetImageEditor();
+  resetImageEditor(onPreviewImageError);
   pristine.reset();
   formInputs.forEach((input) => {
     input.value = '';
@@ -48,6 +49,11 @@ const closeUploadForm = () => {
     input.removeAttribute('aria-describedby');
   });
 };
+
+function onPreviewImageError() {
+  closeUploadForm();
+  showMessage('error');
+}
 
 function onDocumentKeydown(evt) {
   const isTextField = evt.target === hashtagsInput || evt.target === descriptionInput;
@@ -88,18 +94,20 @@ function onUploadFormSubmit(evt) {
     });
 }
 
-const openUploadForm = () => {
+const openUploadForm = (file) => {
+  initImageEditor(file, onPreviewImageError);
+  uploadInput.setAttribute('inert', '');
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
-  initImageEditor();
   document.addEventListener('keydown', onDocumentKeydown);
   uploadForm.addEventListener('reset', onUploadFormReset);
   uploadForm.addEventListener('submit', onUploadFormSubmit);
 };
 
 const onUploadInputChange = () => {
-  if (uploadInput.value && uploadOverlay.classList.contains('hidden')) {
-    openUploadForm();
+  const file = uploadInput.files[0];
+  if (file && uploadOverlay.classList.contains('hidden')) {
+    openUploadForm(file);
   }
 };
 
