@@ -92,7 +92,10 @@ const resetImageEditor = (onPreviewError) => {
   effectsList.removeEventListener('change', onEffectsListChange);
   effectSlider.noUiSlider.destroy();
 
+  const previewUrl = previewImage.src;
   setPreview();
+  URL.revokeObjectURL(previewUrl);
+
   setScale(MAX_SCALE);
   currentEffect = effectSettings.none;
   originalEffect.checked = true;
