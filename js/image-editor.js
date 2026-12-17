@@ -1,9 +1,11 @@
+import { uploadForm } from './page.js';
+
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const SCALE_STEP = 25;
 const PERCENT_BASE = 100;
 
-const Effects = {
+const effectSettings = {
   none: { min: 0, max: 100, step: 1 },
   chrome: { min: 0, max: 1, step: 0.1, filter: 'grayscale', unit: '' },
   sepia: { min: 0, max: 1, step: 0.1, filter: 'sepia', unit: '' },
@@ -12,7 +14,6 @@ const Effects = {
   heat: { min: 1, max: 3, step: 0.1, filter: 'brightness', unit: '' },
 };
 
-const uploadForm = document.querySelector('.img-upload__form');
 const previewImage = uploadForm.querySelector('.img-upload__preview img');
 const defaultPreviewUrl = previewImage.src;
 const smallerButton = uploadForm.querySelector('.scale__control--smaller');
@@ -23,9 +24,9 @@ const effectPreviews = effectsList.querySelectorAll('.effects__preview');
 const originalEffect = effectsList.querySelector('#effect-none');
 const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
 const effectLevelInput = effectLevel.querySelector('.effect-level__value');
-const sliderElement = effectLevel.querySelector('.effect-level__slider');
+const effectSlider = effectLevel.querySelector('.effect-level__slider');
 
-let currentEffect = Effects.none;
+let currentEffect = effectSettings.none;
 
 const setPreview = (url) => {
   previewImage.src = url || defaultPreviewUrl;
@@ -49,13 +50,13 @@ const getSliderOptions = ({ min, max, step }) => ({
 });
 
 const onEffectsListChange = (evt) => {
-  currentEffect = Effects[evt.target.value];
+  currentEffect = effectSettings[evt.target.value];
   if (currentEffect.filter) {
     effectLevel.classList.remove('hidden');
   } else {
     effectLevel.classList.add('hidden');
   }
-  sliderElement.noUiSlider.updateOptions(getSliderOptions(currentEffect));
+  effectSlider.noUiSlider.updateOptions(getSliderOptions(currentEffect));
 };
 
 const onSmallerButtonClick = () => {
@@ -77,7 +78,7 @@ const initImageEditor = (file, onPreviewError) => {
   previewImage.addEventListener('error', onPreviewError);
   setPreview(URL.createObjectURL(file));
 
-  const slider = noUiSlider.create(sliderElement, getSliderOptions(currentEffect));
+  const slider = noUiSlider.create(effectSlider, getSliderOptions(currentEffect));
   slider.on('update', onSliderUpdate);
   smallerButton.addEventListener('click', onSmallerButtonClick);
   biggerButton.addEventListener('click', onBiggerButtonClick);
@@ -89,11 +90,14 @@ const resetImageEditor = (onPreviewError) => {
   smallerButton.removeEventListener('click', onSmallerButtonClick);
   biggerButton.removeEventListener('click', onBiggerButtonClick);
   effectsList.removeEventListener('change', onEffectsListChange);
-  sliderElement.noUiSlider.destroy();
+  effectSlider.noUiSlider.destroy();
 
+  const previewUrl = previewImage.src;
   setPreview();
+  URL.revokeObjectURL(previewUrl);
+
   setScale(MAX_SCALE);
-  currentEffect = Effects.none;
+  currentEffect = effectSettings.none;
   originalEffect.checked = true;
   effectLevel.classList.add('hidden');
   effectLevelInput.value = '';

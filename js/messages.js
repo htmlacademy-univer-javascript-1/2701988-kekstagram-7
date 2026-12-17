@@ -1,4 +1,5 @@
-const main = document.querySelector('main');
+import { main, footer, blockSections, unblockSections } from './page.js';
+
 const messages = {
   success: document.querySelector('#success').content.querySelector('.success').cloneNode(true),
   error: document.querySelector('#error').content.querySelector('.error').cloneNode(true),
@@ -16,12 +17,13 @@ const isErrorMessageOpen = () => document.body.contains(messages.error);
 
 const showMessage = (type) => {
   const message = messages[type];
+  const backgroundSections = document.body.classList.contains('modal-open') ? [main] : [main, footer];
 
   const closeMessage = () => {
     message.removeEventListener('click', onMessageClick);
     document.removeEventListener('keydown', onDocumentKeydown);
     message.remove();
-    main.removeAttribute('inert');
+    unblockSections(backgroundSections);
   };
 
   function onMessageClick(evt) {
@@ -36,7 +38,7 @@ const showMessage = (type) => {
     }
   }
 
-  main.setAttribute('inert', '');
+  blockSections(backgroundSections);
   message.addEventListener('click', onMessageClick);
   document.addEventListener('keydown', onDocumentKeydown);
   document.body.append(message);

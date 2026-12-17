@@ -2,8 +2,8 @@ import { sendPhoto } from './api.js';
 import { getHashtagsError } from './hashtags.js';
 import { initImageEditor, resetImageEditor } from './image-editor.js';
 import { showMessage, isErrorMessageOpen } from './messages.js';
+import { uploadForm, openModal, closeModal } from './page.js';
 
-const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
@@ -32,9 +32,7 @@ const setSending = (isSending) => {
 };
 
 const closeUploadForm = () => {
-  uploadOverlay.classList.add('hidden');
-  uploadInput.removeAttribute('inert');
-  document.body.classList.remove('modal-open');
+  closeModal(uploadOverlay);
   document.removeEventListener('keydown', onDocumentKeydown);
   uploadForm.removeEventListener('reset', onUploadFormReset);
   uploadForm.removeEventListener('submit', onUploadFormSubmit);
@@ -96,9 +94,7 @@ function onUploadFormSubmit(evt) {
 
 const openUploadForm = (file) => {
   initImageEditor(file, onPreviewImageError);
-  uploadInput.setAttribute('inert', '');
-  uploadOverlay.classList.remove('hidden');
-  document.body.classList.add('modal-open');
+  openModal(uploadOverlay);
   document.addEventListener('keydown', onDocumentKeydown);
   uploadForm.addEventListener('reset', onUploadFormReset);
   uploadForm.addEventListener('submit', onUploadFormSubmit);

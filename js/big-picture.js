@@ -1,3 +1,5 @@
+import { openModal, closeModal } from './page.js';
+
 const COMMENTS_PER_BATCH = 5;
 
 const bigPicture = document.querySelector('.big-picture');
@@ -16,16 +18,16 @@ let renderedCommentsCount = 0;
 
 const createComment = (comment) => {
   const { avatar, name, message } = comment;
-  const commentElement = commentTemplate.cloneNode(true);
-  const commentImage = commentElement.querySelector('.social__picture');
+  const commentItem = commentTemplate.cloneNode(true);
+  const commentImage = commentItem.querySelector('.social__picture');
 
   commentImage.src = avatar;
   commentImage.alt = name;
 
-  const commentText = commentElement.querySelector('.social__text');
+  const commentText = commentItem.querySelector('.social__text');
   commentText.textContent = message;
 
-  return commentElement;
+  return commentItem;
 };
 
 const renderComments = () => {
@@ -48,8 +50,7 @@ const renderComments = () => {
 const onCommentsLoaderClick = () => renderComments();
 
 const closeBigPicture = () => {
-  bigPicture.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  closeModal(bigPicture);
   closeButton.removeEventListener('click', onCloseButtonClick);
   commentsLoader.removeEventListener('click', onCommentsLoaderClick);
   document.removeEventListener('keydown', onDocumentKeydown);
@@ -79,8 +80,7 @@ const openBigPicture = (picture) => {
   commentsList.textContent = '';
   renderComments();
 
-  bigPicture.classList.remove('hidden');
-  document.body.classList.add('modal-open');
+  openModal(bigPicture);
   closeButton.addEventListener('click', onCloseButtonClick);
   commentsLoader.addEventListener('click', onCommentsLoaderClick);
   document.addEventListener('keydown', onDocumentKeydown);

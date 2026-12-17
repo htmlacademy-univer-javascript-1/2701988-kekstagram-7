@@ -1,10 +1,10 @@
 import { debounce } from './util.js';
+import { filters } from './page.js';
 
 const RANDOM_PHOTOS_COUNT = 10;
 const RENDER_DELAY = 500;
 const ACTIVE_BUTTON_CLASS = 'img-filters__button--active';
 
-const filters = document.querySelector('.img-filters');
 const randomButton = filters.querySelector('#filter-random');
 const discussedButton = filters.querySelector('#filter-discussed');
 
@@ -39,13 +39,18 @@ const initFilters = (photos, onFilterChange) => {
 
   const onFiltersClick = (evt) => {
     const button = evt.target.closest('.img-filters__button');
-    if (!button || (button === activeButton && button !== randomButton)) {
+    if (!button) {
       return;
     }
 
-    activeButton.classList.remove(ACTIVE_BUTTON_CLASS);
-    activeButton = button;
-    activeButton.classList.add(ACTIVE_BUTTON_CLASS);
+    if (button !== activeButton) {
+      activeButton.classList.remove(ACTIVE_BUTTON_CLASS);
+      activeButton = button;
+      activeButton.classList.add(ACTIVE_BUTTON_CLASS);
+    } else if (button !== randomButton) {
+      return;
+    }
+
     updateGallery();
   };
 
