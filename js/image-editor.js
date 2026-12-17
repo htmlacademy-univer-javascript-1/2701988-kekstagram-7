@@ -14,16 +14,26 @@ const Effects = {
 
 const uploadForm = document.querySelector('.img-upload__form');
 const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const defaultPreviewUrl = previewImage.src;
 const smallerButton = uploadForm.querySelector('.scale__control--smaller');
 const biggerButton = uploadForm.querySelector('.scale__control--bigger');
 const scaleInput = uploadForm.querySelector('.scale__control--value');
 const effectsList = uploadForm.querySelector('.effects__list');
+const effectPreviews = effectsList.querySelectorAll('.effects__preview');
 const originalEffect = effectsList.querySelector('#effect-none');
 const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
 const effectLevelInput = effectLevel.querySelector('.effect-level__value');
 const sliderElement = effectLevel.querySelector('.effect-level__slider');
 
 let currentEffect = Effects.none;
+
+const setPreview = (url) => {
+  previewImage.src = url || defaultPreviewUrl;
+  const backgroundImage = url ? `url("${url}")` : '';
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = backgroundImage;
+  });
+};
 
 const setScale = (value) => {
   const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
@@ -63,7 +73,10 @@ const onSliderUpdate = ([value]) => {
   previewImage.style.filter = filter ? `${filter}(${intensity}${unit})` : '';
 };
 
-const initImageEditor = () => {
+const initImageEditor = (file, onPreviewError) => {
+  previewImage.addEventListener('error', onPreviewError);
+  setPreview(URL.createObjectURL(file));
+
   const slider = noUiSlider.create(sliderElement, getSliderOptions(currentEffect));
   slider.on('update', onSliderUpdate);
   smallerButton.addEventListener('click', onSmallerButtonClick);
@@ -71,12 +84,14 @@ const initImageEditor = () => {
   effectsList.addEventListener('change', onEffectsListChange);
 };
 
-const resetImageEditor = () => {
+const resetImageEditor = (onPreviewError) => {
+  previewImage.removeEventListener('error', onPreviewError);
   smallerButton.removeEventListener('click', onSmallerButtonClick);
   biggerButton.removeEventListener('click', onBiggerButtonClick);
   effectsList.removeEventListener('change', onEffectsListChange);
   sliderElement.noUiSlider.destroy();
 
+  setPreview();
   setScale(MAX_SCALE);
   currentEffect = Effects.none;
   originalEffect.checked = true;
