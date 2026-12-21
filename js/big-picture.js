@@ -1,4 +1,5 @@
 import { openModal, closeModal } from './page.js';
+import { isEscapeKey } from './util.js';
 
 const COMMENTS_PER_BATCH = 5;
 
@@ -61,7 +62,7 @@ function onCloseButtonClick() {
 }
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     closeBigPicture();
   }
 }

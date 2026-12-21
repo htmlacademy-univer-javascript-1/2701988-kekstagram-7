@@ -7,4 +7,6 @@ const debounce = (callback, delay) => {
   };
 };
 
-export { debounce };
+const isEscapeKey = (evt) => evt.key === 'Escape';
+
+export { debounce, isEscapeKey };
