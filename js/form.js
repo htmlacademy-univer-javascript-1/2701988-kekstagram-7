@@ -3,6 +3,7 @@ import { getHashtagsError } from './hashtags.js';
 import { initImageEditor, resetImageEditor } from './image-editor.js';
 import { showMessage, isErrorMessageOpen } from './messages.js';
 import { uploadForm, openModal, closeModal } from './page.js';
+import { isEscapeKey } from './util.js';
 
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
@@ -55,7 +56,7 @@ function onPreviewImageError() {
 
 function onDocumentKeydown(evt) {
   const isTextField = evt.target === hashtagsInput || evt.target === descriptionInput;
-  if (evt.key === 'Escape' && !isTextField && !isErrorMessageOpen()) {
+  if (isEscapeKey(evt) && !isTextField && !isErrorMessageOpen()) {
     closeUploadForm();
   }
 }

@@ -1,4 +1,5 @@
 import { main, footer, blockSections, unblockSections } from './page.js';
+import { isEscapeKey } from './util.js';
 
 const messages = {
   success: document.querySelector('#success').content.querySelector('.success').cloneNode(true),
@@ -33,7 +34,7 @@ const showMessage = (type) => {
   }
 
   function onDocumentKeydown(evt) {
-    if (evt.key === 'Escape') {
+    if (isEscapeKey(evt)) {
       closeMessage();
     }
   }
